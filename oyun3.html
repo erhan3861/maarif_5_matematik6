@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roket Rotası - Görev 3</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Fredoka:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+            font-family: 'Fredoka', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .space {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #000 0%, #1a1c29 100%);
+            perspective: 1000px;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .stars {
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 200%;
+            background: url('data:image/svg+xml;utf8,<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="1" fill="white" opacity="0.8"/><circle cx="50" cy="80" r="1.5" fill="white" opacity="0.6"/><circle cx="150" cy="120" r="1" fill="white" opacity="0.9"/></svg>');
+            animation: starMove 4s linear infinite;
+        }
+
+        @keyframes starMove {
+            0% {
+                transform: translateY(0);
+            }
+
+            100% {
+                transform: translateY(50%);
+            }
+        }
+
+        /* HUD BAR — mat10 */
+        .hud-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(13, 21, 48, 0.95);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid rgba(9, 132, 227, 0.3);
+        }
+
+        .hud-title {
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            color: #0984e3;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Fredoka';
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover {
+            background: #0984e3;
+            color: #000;
+        }
+
+        .btn-code {
+            border-color: #a29bfe;
+            color: #a29bfe;
+        }
+
+        .btn-code:hover {
+            background: #a29bfe;
+            color: #000;
+        }
+
+        .score-board {
+            font-size: 1.2rem;
+            font-family: 'Orbitron';
+            color: #feca57;
+            text-shadow: 0 0 10px #feca57;
+        }
+
+        /* Oyun Sahnesi */
+        .game-scene {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 600px;
+            border-left: 2px solid rgba(255, 255, 255, 0.1);
+            border-right: 2px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .question-card {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #fff;
+            padding: 15px 40px;
+            font-size: 2.2rem;
+            font-family: 'Orbitron';
+            color: #fff;
+            border-radius: 10px;
+            z-index: 50;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            width: 80%;
+        }
+
+        .sub-hint {
+            font-size: 0.9rem;
+            color: #00d2d3;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        .rocket {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 120px;
+            font-size: 5rem;
+            text-align: center;
+            line-height: 120px;
+            transition: left 0.5s ease-out;
+            filter: drop-shadow(0 0 20px cyan);
+            z-index: 20;
+        }
+
+        .gates-container {
+            position: absolute;
+            top: -250px;
+            width: 100%;
+            height: 200px;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .gate {
+            width: 40%;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 4px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-family: 'Orbitron';
+            color: #fff;
+            font-weight: bold;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            z-index: 100;
+        }
+
+        .ctrl-btn {
+            width: 90px;
+            height: 90px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 3px solid #fff;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 2.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .ctrl-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.95);
+            background: #fff;
+            color: #000;
+        }
+
+        /* Modal — mat10 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-card {
+            background: #10142b;
+            border-radius: 15px;
+            padding: 22px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+            color: #c8d6e5;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 4px solid #0984e3;
+            text-align: center;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .modal-close:hover {
+            color: #f44336;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron';
+            color: #0984e3;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .code-box {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #79c0ff;
+            max-height: 180px;
+            overflow-y: auto;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 18px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Fredoka';
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="space">
+        <div class="stars"></div>
+    </div>
+
+    <div class="hud-bar">
+        <button class="hud-btn" onclick="menuyeDon()">⌂ MENÜ</button>
+        <span class="hud-title">🚀 ROKET ROTASI</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <div class="score-board">SKOR: <span id="score">0</span></div>
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="game-scene">
+        <div class="question-card" id="q-card" style="display:none;">
+            <div id="q-text">10 + 5 x 2</div>
+            <div class="sub-hint" id="hint-text">ÖNCE ÇARPMA!</div>
+        </div>
+
+        <div class="gates-container" id="gates">
+            <div class="gate" id="gate-left">20</div>
+            <div class="gate" id="gate-right">30</div>
+        </div>
+
+        <div class="rocket" id="rocket">🚀</div>
+    </div>
+
+    <div class="controls">
+        <div class="ctrl-btn" ontouchstart="moveLeft()" onclick="moveLeft()">◀</div>
+        <div class="ctrl-btn" ontouchstart="moveRight()" onclick="moveRight()">▶</div>
+    </div>
+
+    <!-- BAŞLAT MODAL -->
+    <div class="modal-overlay" id="startModal" style="display:flex;">
+        <div class="modal-card">
+            <h2 style="color:#0984e3;">ROKET ROTASI</h2>
+            <p>Roketi doğru cevabın olduğu kapıya sür.</p>
+            <p style="color:#feca57;">İPUCU: Çarpma ve bölme her zaman önce yapılır!</p>
+            <button onclick="startGame()" class="hud-btn" style="font-size:1.1rem;padding:10px 25px;">MOTORLARI
+                ÇALIŞTIR</button>
+        </div>
+    </div>
+
+    <!-- GÖREV MODAL -->
+    <div class="modal-overlay" id="missionModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('missionModal')">×</button>
+            <h3 class="modal-title">🚀 GÖREV: ROKET ROTASI</h3>
+            <p><b style="color:#0984e3;">MAT.5.2.2</b> — Çarpma ve bölme önceliğini doğru uygula.</p>
+            <hr style="border-color:rgba(255,255,255,0.1);margin:15px 0;">
+            <p>📌 Roketi doğru cevabın olduğu kapıya yönlendir!</p>
+            <p>💡 10 + 5 × 2 = ? → Önce 5 × 2 = 10, sonra 10 + 10 = 20</p>
+        </div>
+    </div>
+
+    <!-- KOD MODAL -->
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('codeModal')">×</button>
+            <h3 class="modal-title">💻 KOD LABORATUVARI</h3>
+            <p style="font-size:0.85rem;">Roketin hareket algoritmasını kodlamak ister misin? "Kodu Kopyala" butonuna
+                bas ve Talent14 editörüne yapıştır!</p>
+            <div style="display:flex;justify-content:center;gap:10px;margin-top:15px;">
+                <button class="copy-btn" onclick="kopyala()" style="padding:10px 15px;font-weight:bold;">📄 KODU
+                    KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank"
+                    style="display:flex;align-items:center;justify-content:center;background:#ff9f43;color:#10142b;border-radius:6px;text-decoration:none;font-size:0.85rem;padding:10px 15px;font-weight:bold;">💻
+                    EDİTÖRDE DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+            // codeModal kapatılınca devam et
+            if (id === 'codeModal' && currentLevel < levels.length && document.getElementById('q-card').style.display !== 'none') {
+                isMoving = true;
+                loop();
+            }
+        }
+        window.onclick = (e) => { if (e.target.classList.contains('modal-overlay') && e.target.id !== 'startModal') closeModal(e.target.id); };
+        function menuyeDon() { if (window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*'); else window.location.href = 'index.html'; }
+        function gorevTamamla() { if (window.parent !== window) window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 3, harf: 'L' }, '*'); else window.location.href = 'index.html'; }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); else document.exitFullscreen(); }
+        document.addEventListener('fullscreenchange', () => { document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶'; });
+        function kopyala() { fetch('ogrenci_kodu3.txt').then(r => r.text()).then(t => { navigator.clipboard.writeText(t).then(() => alert('✅ Kopyalandı!')).catch(() => alert('Hata!')); }).catch(() => alert('Bulunamadı!')); }
+
+        const levels = [
+            { q: "10 + 5 x 2", correct: 20, wrong: 30, hint: "5 x 2 = 10, Sonra 10 + 10" },
+            { q: "20 - 10 / 2", correct: 15, wrong: 5, hint: "10 / 2 = 5, Sonra 20 - 5" },
+            { q: "4 + 4 x 4", correct: 20, wrong: 32, hint: "4 x 4 = 16, Sonra 4 + 16" },
+            { q: "50 / 5 + 5", correct: 15, wrong: 10, hint: "50 / 5 = 10, Sonra 10 + 5" },
+            { q: "3 + 9 / 3", correct: 6, wrong: 4, hint: "9 / 3 = 3, Sonra 3 + 3" }
+        ];
+
+        let currentLevel = 0;
+        let score = 0;
+        let lane = 'left';
+        let animFrame;
+        let isMoving = false;
+        let speed = 1.5;
+        const startY = -250;
+        let gateY = startY;
+
+        function startGame() {
+            document.getElementById('startModal').style.display = 'none';
+            document.getElementById('q-card').style.display = 'block';
+            resetRound();
+        }
+
+        function moveLeft() { lane = 'left'; updateRocketPos(); }
+        function moveRight() { lane = 'right'; updateRocketPos(); }
+
+        function updateRocketPos() {
+            const r = document.getElementById('rocket');
+            if (lane === 'left') r.style.left = '25%';
+            else r.style.left = '75%';
+        }
+
+        function resetRound() {
+            if (currentLevel >= levels.length) {
+                endGame(true);
+                return;
+            }
+
+            const data = levels[currentLevel];
+            document.getElementById('q-text').innerText = data.q;
+            document.getElementById('hint-text').innerText = "BEKLE...";
+
+            const gLeft = document.getElementById('gate-left');
+            const gRight = document.getElementById('gate-right');
+            const gates = document.getElementById('gates');
+
+            if (Math.random() > 0.5) {
+                gLeft.innerText = data.correct; gRight.innerText = data.wrong;
+                gLeft.dataset.val = 'correct'; gRight.dataset.val = 'wrong';
+            } else {
+                gLeft.innerText = data.wrong; gRight.innerText = data.correct;
+                gLeft.dataset.val = 'wrong'; gRight.dataset.val = 'correct';
+            }
+
+            gateY = startY;
+            gates.style.top = gateY + 'px';
+            speed = 1.5 + (currentLevel * 0.2);
+
+            setTimeout(() => {
+                document.getElementById('hint-text').innerText = "ROTANI SEÇ!";
+                isMoving = true;
+                loop();
+            }, 1000);
+        }
+
+        function loop() {
+            if (!isMoving) return;
+            gateY += speed;
+            document.getElementById('gates').style.top = gateY + 'px';
+            const sceneH = document.querySelector('.game-scene').offsetHeight;
+            if (gateY > sceneH - 200) {
+                checkCollision();
+            } else {
+                animFrame = requestAnimationFrame(loop);
+            }
+        }
+
+        function checkCollision() {
+            isMoving = false;
+            cancelAnimationFrame(animFrame);
+
+            const gLeft = document.getElementById('gate-left');
+            const gRight = document.getElementById('gate-right');
+            let isCorrect = false;
+
+            if (lane === 'left' && gLeft.dataset.val === 'correct') isCorrect = true;
+            if (lane === 'right' && gRight.dataset.val === 'correct') isCorrect = true;
+
+            const r = document.getElementById('rocket');
+
+            if (isCorrect) {
+                score += 100;
+                document.getElementById('score').innerText = score;
+                r.innerText = "✨";
+                document.getElementById('hint-text').innerText = "HARİKA!";
+                document.getElementById('hint-text').style.color = "#00d2d3";
+            } else {
+                r.innerText = "💥";
+                document.getElementById('hint-text').innerText = "HATA! " + levels[currentLevel].hint;
+                document.getElementById('hint-text').style.color = "#ff7675";
+            }
+
+            setTimeout(() => {
+                r.innerText = "🚀";
+                document.getElementById('hint-text').style.color = "#fff";
+                currentLevel++;
+                resetRound();
+            }, 2500);
+        }
+
+        function endGame() {
+            gorevTamamla();
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') moveLeft();
+            if (e.key === 'ArrowRight') moveRight();
+        });
+    </script>
+</body>
+
+</html>

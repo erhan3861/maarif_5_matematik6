@@ -1,0 +1,209 @@
+<!-- ============================================================
+   📝 SENARYO ÜRETİCİSİ - ÖĞRENCİ KODU
+   📌 Konu: Hikaye ↔ Matematik ifadesi eşleştirme
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Senaryo Üreticisi - Kodlama Pratiği</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #050510;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h2 { color: #ff9f43; }
+
+        .panel {
+            background: rgba(255, 159, 67, 0.1);
+            border: 2px solid #ff9f43;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px;
+            max-width: 550px;
+            width: 90%;
+        }
+
+        .hikaye-kutu {
+            background: rgba(0, 168, 255, 0.1);
+            border: 2px solid #00a8ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px 0;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .secenekler { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+
+        .secenek-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: left;
+            transition: 0.3s;
+        }
+        .secenek-btn:hover { background: rgba(255, 159, 67, 0.2); border-color: #ff9f43; }
+
+        .sonuc-kutu {
+            background: rgba(255, 159, 67, 0.15);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #ff9f43;
+            max-width: 550px;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 10px;
+            text-align: center;
+        }
+
+        button {
+            background: #ff9f43;
+            color: #000;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px 0;
+            font-weight: bold;
+        }
+        button:hover { background: #e08b34; }
+    </style>
+</head>
+<body>
+
+    <h2>📝 Senaryo Üreticisi</h2>
+
+    <div class="panel">
+        <div class="hikaye-kutu" id="hikaye">
+            Uzay istasyonunda 5 hangar var. Her hangarda 3 roket bulunuyor. 
+            Ayrıca dışarıda bekleyen 2 roket daha var. Toplam kaç roket?
+        </div>
+
+        <div class="secenekler" id="secenekler">
+            <div class="secenek-btn" onclick="cevapla(true, this)">(5 × 3) + 2 = 17 ✓</div>
+            <div class="secenek-btn" onclick="cevapla(false, this)">5 × (3 + 2) = 25 ✗</div>
+        </div>
+
+        <button onclick="sonrakiSenaryo()">▶ Sonraki Senaryo</button>
+    </div>
+
+    <div class="sonuc-kutu" id="mesaj">
+        Hikayeye en uygun matematiksel ifadeyi seç!
+    </div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: SENARYO VERİLERİ
+    // ============================================================
+
+    const senaryolar = [
+        {
+            hikaye: "Uzay istasyonunda 5 hangar var. Her hangarda 3 roket bulunuyor. Dışarıda 2 roket daha var.",
+            secenekler: [
+                { txt: "(5 × 3) + 2 = 17", dogru: true },
+                { txt: "5 × (3 + 2) = 25", dogru: false }
+            ],
+            aciklama: "Önce hangardakiler (5×3=15), sonra +2 dışarıdaki = 17"
+        },
+        {
+            hikaye: "20 elmadan 4 tanesi çürüdü. Kalanlar 2 kişiye eşit paylaştırıldı.",
+            secenekler: [
+                { txt: "(20 - 4) / 2 = 8", dogru: true },
+                { txt: "20 - (4 / 2) = 18", dogru: false }
+            ],
+            aciklama: "Önce çürükleri çıkar (20-4=16), sonra paylaştır (16/2=8)"
+        },
+        {
+            hikaye: "Kumbaramda 30 lira var. Babam her hafta 5 lira veriyor. 2 hafta sonra ne kadar olur?",
+            secenekler: [
+                { txt: "30 + 5 × 2 = 40", dogru: true },
+                { txt: "(30 + 5) × 2 = 70", dogru: false }
+            ],
+            aciklama: "Haftalık birikim (5×2=10) + mevcut para (30+10=40)"
+        }
+    ];
+
+    let mevcutSenaryo = 0;
+
+    // ============================================================
+    // 📚 BÖLÜM 2: FONKSİYONLAR
+    // ============================================================
+
+    function cevapla(dogruMu, btn) {
+        if (dogruMu) {
+            btn.style.background = 'rgba(0,255,0,0.2)';
+            btn.style.borderColor = '#0f0';
+            document.getElementById('mesaj').innerHTML = 
+                '✅ Doğru! ' + senaryolar[mevcutSenaryo].aciklama;
+        } else {
+            btn.style.background = 'rgba(255,0,0,0.2)';
+            btn.style.borderColor = '#f00';
+            document.getElementById('mesaj').innerHTML = 
+                '❌ Yanlış! ' + senaryolar[mevcutSenaryo].aciklama;
+        }
+    }
+
+    function sonrakiSenaryo() {
+        mevcutSenaryo = (mevcutSenaryo + 1) % senaryolar.length;
+        const s = senaryolar[mevcutSenaryo];
+        
+        document.getElementById('hikaye').innerText = s.hikaye;
+        
+        const container = document.getElementById('secenekler');
+        container.innerHTML = '';
+        
+        // Seçenekleri karıştır
+        const shuffled = [...s.secenekler].sort(() => Math.random() - 0.5);
+        
+        shuffled.forEach(sec => {
+            const btn = document.createElement('div');
+            btn.className = 'secenek-btn';
+            btn.innerText = sec.txt;
+            btn.onclick = function() { cevapla(sec.dogru, btn); };
+            container.appendChild(btn);
+        });
+        
+        document.getElementById('mesaj').innerText = 'Hikayeye en uygun ifadeyi seç!';
+    }
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Yeni bir senaryo ekle
+    → senaryolar dizisine yeni bir obje ekle
+    → Kendi hikayeni yaz ve doğru/yanlış seçeneği belirle
+
+    GÖREV 2 (Kolay): Hikaye kutusunun rengini değiştir
+    → .hikaye-kutu CSS'inde border rengini '#ff9f43' yap
+
+    GÖREV 3 (Orta): Skor sistemi ekle
+    → let skor = 0; değişkeni tanımla
+    → Doğru cevaplarda skor++ yap
+    → Skoru ekranda göster
+
+    GÖREV 4 (Zor): 3 seçenekli senaryolar yap
+    → Bir senaryoya 3 seçenek ekle (2 yanlış, 1 doğru)
+    → secenekler dizisine 3. eleman ekle
+
+    ============================================================ -->
+
+</body>
+</html>

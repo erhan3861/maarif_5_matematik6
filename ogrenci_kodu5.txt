@@ -1,0 +1,176 @@
+<!-- ============================================================
+   💻 SİSTEM TAMİRİ - ÖĞRENCİ KODU
+   📌 Konu: Hata ayıklama (debugging) ve işlem önceliği
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistem Tamiri - Kodlama Pratiği</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #000;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+        }
+
+        h2 { color: #0f0; }
+
+        .terminal {
+            background: rgba(0, 20, 0, 0.8);
+            border: 2px solid #0f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px;
+            max-width: 550px;
+            width: 90%;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .satir {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(0, 255, 0, 0.1);
+        }
+
+        .hata { color: #ff4757; text-decoration: line-through; }
+        .dogru { color: #0ff; }
+        .yorum { color: #6a9955; font-style: italic; }
+
+        button {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+        button:hover { background: #0c0; }
+
+        .sonuc-kutu {
+            background: rgba(0, 255, 0, 0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #0f0;
+            max-width: 550px;
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>💻 Sistem Tamiri - Debugging</h2>
+
+    <div class="terminal">
+        <div class="satir">// ❌ HATALI KOD:</div>
+        <div class="satir hata" id="hatali">let sonuc = 10 + 2 * 5;  // = 60?</div>
+        <div class="satir yorum">// Bilgisayar bunu 60 hesaplamaz!</div>
+        <div class="satir yorum">// Çünkü çarpma önce yapılır: 2*5=10</div>
+        <div class="satir yorum">// Sonra toplama: 10+10 = 20</div>
+        <br>
+        <div class="satir">// ✅ DOĞRU KOD:</div>
+        <div class="satir dogru" id="dogrulu">let sonuc = (10 + 2) * 5;  // = 60 ✓</div>
+        <div class="satir yorum">// Parantez ekleyerek düzelttik!</div>
+        <div class="satir yorum">// (10+2)=12, sonra 12*5 = 60</div>
+    </div>
+
+    <div style="margin: 10px;">
+        <button onclick="testCalistir()">▶ TEST ÇALIŞTIR</button>
+        <button onclick="sonrakiHata()">🐛 Sonraki Hata</button>
+    </div>
+
+    <div class="sonuc-kutu" id="mesaj">
+        "TEST ÇALIŞTIR" butonuna basarak hata ayıklamayı dene!
+    </div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: HATA ÖRNEKLERİ
+    // ============================================================
+    
+    const hatalar = [
+        {
+            hatali: "let sonuc = 10 + 2 * 5;  // = 60?",
+            dogru: "let sonuc = (10 + 2) * 5;  // = 60 ✓",
+            aciklama: "Çarpma önce yapılır. 60 istiyorsan parantez ekle!"
+        },
+        {
+            hatali: "let sonuc = 20 - 5 / 5;  // = 3?",
+            dogru: "let sonuc = (20 - 5) / 5;  // = 3 ✓",
+            aciklama: "Bölme önce yapılır. 3 istiyorsan parantez ekle!"
+        },
+        {
+            hatali: "let kare = 3 * 2;  // 3'ün karesi?",
+            dogru: "let kare = 3 * 3;  // 3² = 9 ✓",
+            aciklama: "3'ün karesi demek 3×3 demektir, 3×2 değil!"
+        },
+        {
+            hatali: "let s = 2 * 5 / 10;  // = 10?",
+            dogru: "let s = 10 / 2 * 5;  // = 25 (sıra önemli!)",
+            aciklama: "Soldan sağa kuralı: Sırayı değiştirince sonuç değişir!"
+        }
+    ];
+
+    let mevcutHata = 0;
+
+    // ============================================================
+    // 📚 BÖLÜM 2: FONKSİYONLAR
+    // ============================================================
+
+    function testCalistir() {
+        const h = hatalar[mevcutHata];
+        document.getElementById('mesaj').innerHTML = 
+            '🐛 <strong>HATA BULUNDU:</strong><br>' +
+            '❌ ' + h.hatali + '<br>' +
+            '✅ ' + h.dogru + '<br>' +
+            '📌 ' + h.aciklama;
+    }
+
+    function sonrakiHata() {
+        mevcutHata = (mevcutHata + 1) % hatalar.length;
+        const h = hatalar[mevcutHata];
+        document.getElementById('hatali').innerText = h.hatali;
+        document.getElementById('dogrulu').innerText = h.dogru;
+        document.getElementById('mesaj').innerText = '"TEST ÇALIŞTIR" butonuna bas!';
+    }
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Terminal rengini değiştir
+    → body CSS'inde color: #0f0 yerine #0ff (cyan) yaz
+    → .terminal border rengini de güncelle
+
+    GÖREV 2 (Kolay): Yeni bir hata ekle
+    → hatalar dizisine yeni bir obje ekle:
+    → { hatali: "let x = 2 + 3 * 4; // = 20?",
+    →   dogru: "let x = (2 + 3) * 4; // = 20 ✓",
+    →   aciklama: "Parantez olmadan sonuç 14 olur!" }
+
+    GÖREV 3 (Orta): Hata sayacı ekle
+    → Kaç hata düzeltildiğini sayan bir değişken ekle
+    → testCalistir() her çağrıldığında sayacı artır
+
+    GÖREV 4 (Zor): Kullanıcıdan doğru cevabı iste
+    → testCalistir() içinde prompt() ile cevap al
+    → Doğruysa "Hata düzeltildi!" uyarısı ver
+
+    ============================================================ -->
+
+</body>
+</html>

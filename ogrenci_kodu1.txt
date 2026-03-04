@@ -1,0 +1,192 @@
+<!-- ============================================================
+   ⚛️ GÜÇ REAKTÖRÜ - ÖĞRENCİ KODU
+   📌 Konu: Üslü sayılar ve işlem önceliği
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Güç Reaktörü - Kodlama Pratiği</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #1a1a2e;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h2 { color: #00d2d3; }
+
+        .panel {
+            background: rgba(0, 210, 211, 0.1);
+            border: 2px solid #00d2d3;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .sonuc-kutu {
+            background: rgba(0, 210, 211, 0.2);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #00d2d3;
+            max-width: 500px;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 10px;
+        }
+
+        button {
+            background: #00d2d3;
+            color: #000;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover { background: #00b8b9; }
+
+        input {
+            background: #2d3436;
+            color: white;
+            border: 2px solid #00d2d3;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 18px;
+            text-align: center;
+            width: 80px;
+        }
+
+        .reaktor {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #00d2d3, #0d1530);
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 0 30px rgba(0, 210, 211, 0.5);
+            transition: all 0.5s;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>⚛️ Güç Reaktörü - Üslü Sayılar</h2>
+
+    <div class="panel">
+        <div class="reaktor" id="reaktor">⚛️</div>
+        <p>Taban ve üs değerlerini gir, reaktör gücünü hesapla!</p>
+
+        <div style="margin: 15px 0;">
+            <label>Taban: </label>
+            <input type="number" id="taban" value="3" min="1" max="10">
+            <label> Üs: </label>
+            <input type="number" id="us" value="2" min="1" max="5">
+        </div>
+
+        <button onclick="hesapla()">⚡ Hesapla</button>
+        <button onclick="temizle()">🗑️ Temizle</button>
+    </div>
+
+    <div class="sonuc-kutu" id="mesaj">
+        Taban ve üs gir, sonra "Hesapla" butonuna bas!
+    </div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: DEĞİŞKENLER
+    // ============================================================
+    
+    // let = Değişken tanımlama komutu
+    // Değişken: Bilgiyi saklayan kutu gibidir
+    let taban = 3;     // Taban sayı
+    let us = 2;        // Üs sayı
+
+    // ============================================================
+    // 📚 BÖLÜM 2: HESAPLAMA FONKSİYONU
+    // ============================================================
+
+    // function = Belirli bir işi yapan, tekrar kullanılabilir kod bloğu
+    function hesapla() {
+        // Kullanıcının girdiği değerleri al
+        // parseInt = Metni tam sayıya çevirir
+        taban = parseInt(document.getElementById('taban').value);
+        us = parseInt(document.getElementById('us').value);
+
+        // Math.pow(taban, üs) = Üslü sayı hesaplama
+        // Örnek: Math.pow(3, 2) = 3 × 3 = 9
+        let sonuc = Math.pow(taban, us);
+
+        // Adım adım açıklama oluştur
+        let aciklama = taban + ' üzeri ' + us + ' = ';
+        
+        // for döngüsü: Belirtilen sayıda tekrar eder
+        // i = 0'dan başlar, us'a kadar (us dahil değil)
+        let carpim = '';
+        for (let i = 0; i < us; i++) {
+            carpim += taban;
+            if (i < us - 1) carpim += ' × ';
+        }
+        aciklama += carpim + ' = ' + sonuc;
+
+        // Sonucu ekrana yaz
+        document.getElementById('mesaj').innerHTML = 
+            '⚡ ' + aciklama + '<br>' +
+            '📌 İşlem önceliğinde üs, çarpma ve bölmeden önce yapılır!';
+
+        // Reaktör görselini güncelle
+        const reaktor = document.getElementById('reaktor');
+        reaktor.style.boxShadow = '0 0 ' + (sonuc * 2) + 'px rgba(0, 210, 211, 0.8)';
+        reaktor.innerText = sonuc;
+    }
+
+    // 🗑️ TEMİZLEME
+    function temizle() {
+        document.getElementById('taban').value = 3;
+        document.getElementById('us').value = 2;
+        document.getElementById('mesaj').innerText = 'Taban ve üs gir, sonra "Hesapla" butonuna bas!';
+        document.getElementById('reaktor').innerText = '⚛️';
+        document.getElementById('reaktor').style.boxShadow = '0 0 30px rgba(0, 210, 211, 0.5)';
+    }
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): 2 üzeri 3'ü hesapla
+    → Taban kutusuna 2, Üs kutusuna 3 yaz
+    → Sonuç 8 mi? (2 × 2 × 2 = 8)
+
+    GÖREV 2 (Kolay): Reaktör rengini değiştir
+    → CSS'te .reaktor sınıfını bul
+    → background rengini '#ff9f43' yap
+
+    GÖREV 3 (Orta): Yeni bir üslü sayı hesapla
+    → Kodda let taban = 3 satırını bul
+    → 3 yerine 5 yaz, us'u 3 yap
+    → 5³ = 125 mi?
+
+    GÖREV 4 (Zor): Sonuç 100'den büyükse uyarı ver
+    → hesapla() fonksiyonuna şunu ekle:
+    → if (sonuc > 100) { alert("DİKKAT: Güç aşırı!"); }
+
+    ============================================================ -->
+
+</body>
+</html>

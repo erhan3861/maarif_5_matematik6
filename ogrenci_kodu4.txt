@@ -1,0 +1,185 @@
+<!-- ============================================================
+   ⚡ ENERJİ AKIŞI - ÖĞRENCİ KODU
+   📌 Konu: Soldan sağa kuralı (aynı öncelikli işlemler)
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Enerji Akışı - Kodlama Pratiği</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #1e272e;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h2 { color: #54a0ff; }
+
+        .panel {
+            background: rgba(84, 160, 255, 0.1);
+            border: 2px solid #54a0ff;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .sonuc-kutu {
+            background: rgba(84, 160, 255, 0.15);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #54a0ff;
+            max-width: 500px;
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 10px;
+        }
+
+        button {
+            background: #54a0ff;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover { background: #3d8bfd; }
+
+        .boru {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            font-size: 1.5rem;
+        }
+
+        .adim-ok {
+            color: #54a0ff;
+            font-size: 2rem;
+        }
+
+        .adim-kutu {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #54a0ff;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>⚡ Enerji Akışı - Soldan Sağa Kuralı</h2>
+
+    <div class="panel">
+        <p>Aynı öncelikli işlemlerde kural basittir:</p>
+        <h1 style="color:#54a0ff;">← SOLDAN SAĞA →</h1>
+
+        <div class="boru" id="boru-gorsel">
+            <span class="adim-kutu">⚡</span>
+            <span class="adim-ok">→</span>
+            <span class="adim-kutu">?</span>
+            <span class="adim-ok">→</span>
+            <span class="adim-kutu">🔋</span>
+        </div>
+
+        <button onclick="ornekCoz()">⚡ Örnek Çöz</button>
+        <button onclick="sonrakiOrnek()">▶ Sonraki</button>
+    </div>
+
+    <div class="sonuc-kutu" id="mesaj">
+        "Örnek Çöz" butonuna bas ve soldan sağa kuralını gör!
+    </div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: ÖRNEKLER
+    // ============================================================
+    
+    const ornekler = [
+        {
+            islem: "12 - 4 + 2",
+            adim1: "Adım 1: Soldan başla → 12 - 4 = 8",
+            adim2: "Adım 2: Devam et → 8 + 2 = 10",
+            sonuc: 10
+        },
+        {
+            islem: "10 / 2 × 5",
+            adim1: "Adım 1: Soldan başla → 10 / 2 = 5",
+            adim2: "Adım 2: Devam et → 5 × 5 = 25",
+            sonuc: 25
+        },
+        {
+            islem: "40 × 2 / 10",
+            adim1: "Adım 1: Soldan başla → 40 × 2 = 80",
+            adim2: "Adım 2: Devam et → 80 / 10 = 8",
+            sonuc: 8
+        },
+        {
+            islem: "15 + 5 - 10",
+            adim1: "Adım 1: Soldan başla → 15 + 5 = 20",
+            adim2: "Adım 2: Devam et → 20 - 10 = 10",
+            sonuc: 10
+        }
+    ];
+
+    let mevcutOrnek = 0;
+
+    // ============================================================
+    // 📚 BÖLÜM 2: FONKSİYONLAR
+    // ============================================================
+
+    function ornekCoz() {
+        const o = ornekler[mevcutOrnek];
+        
+        document.getElementById('mesaj').innerHTML = 
+            '📌 İşlem: <strong>' + o.islem + '</strong><br>' +
+            '1️⃣ ' + o.adim1 + '<br>' +
+            '2️⃣ ' + o.adim2 + '<br>' +
+            '✅ Sonuç = <strong>' + o.sonuc + '</strong>';
+    }
+
+    function sonrakiOrnek() {
+        mevcutOrnek = (mevcutOrnek + 1) % ornekler.length;
+        document.getElementById('mesaj').innerText = 
+            'İşlem: ' + ornekler[mevcutOrnek].islem + ' — Çözmek için butona bas!';
+    }
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Yeni bir örnek ekle
+    → ornekler dizisine şunu ekle:
+    → { islem: "8 / 2 × 4", adim1: "Soldan: 8/2=4", adim2: "Devam: 4×4=16", sonuc: 16 }
+
+    GÖREV 2 (Kolay): Başlık rengini değiştir
+    → h2 CSS'inde color: '#54a0ff' yerine '#ff9f43' yaz
+
+    GÖREV 3 (Orta): Boru görselini güncelle
+    → ornekCoz() fonksiyonunda boru-gorsel div'ini de güncelle
+    → Orta kutuya sonucu yaz
+
+    GÖREV 4 (Zor): Kullanıcıdan tahmin al
+    → prompt("Sonucu tahmin et:") ile cevap al
+    → Doğruysa "Enerji aktarıldı!" uyarısı ver
+
+    ============================================================ -->
+
+</body>
+</html>

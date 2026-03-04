@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Tamiri - Görev 5</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Fredoka:wght@400;600&family=Orbitron:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            background: #000;
+            color: #0f0;
+            font-family: 'Share Tech Mono', monospace;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        .hud-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 20, 0, 0.95);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 255, 0, 0.3);
+        }
+
+        .hud-title {
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            color: #0f0;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Fredoka';
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover {
+            background: #0f0;
+            color: #000;
+        }
+
+        .btn-code {
+            border-color: #a29bfe;
+            color: #a29bfe;
+        }
+
+        .btn-code:hover {
+            background: #a29bfe;
+            color: #000;
+        }
+
+        .terminal {
+            width: 80%;
+            max-width: 800px;
+            background: rgba(10, 10, 10, 0.9);
+            border: 2px solid #0f0;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            position: relative;
+        }
+
+        .terminal-header {
+            border-bottom: 1px solid #0f0;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Fredoka';
+        }
+
+        .step-line {
+            padding: 15px;
+            border-left: 4px solid #555;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ccc;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .step-line:hover {
+            background: rgba(0, 255, 0, 0.1);
+            border-left-color: #0f0;
+            color: #fff;
+        }
+
+        .step-line.error {
+            color: #f00;
+            text-decoration: line-through;
+            border-left-color: #f00;
+        }
+
+        .step-line.fixed {
+            color: #0ff;
+            border-left-color: #0ff;
+        }
+
+        .step-num {
+            background: #333;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .problem-title {
+            color: #f1c40f;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #555;
+            padding-bottom: 10px;
+        }
+
+        .fix-panel {
+            position: absolute;
+            bottom: -140px;
+            left: 0;
+            width: 100%;
+            background: #111;
+            border: 1px solid #0f0;
+            padding: 20px;
+            display: none;
+            box-sizing: border-box;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .fix-opts-row {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .fix-opt {
+            background: #000;
+            border: 1px solid #0ff;
+            color: #0ff;
+            padding: 15px;
+            cursor: pointer;
+            flex: 1;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .fix-opt:hover {
+            background: #0ff;
+            color: #000;
+        }
+
+        .status-msg {
+            color: #f00;
+            font-weight: bold;
+            margin-top: 10px;
+            min-height: 24px;
+            text-align: center;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-card {
+            background: #10142b;
+            border-radius: 15px;
+            padding: 22px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+            color: #c8d6e5;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 4px solid #0f0;
+            text-align: center;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .modal-close:hover {
+            color: #f44336;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron';
+            color: #0f0;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .code-box {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #79c0ff;
+            max-height: 180px;
+            overflow-y: auto;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 18px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Fredoka';
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="matrix"></canvas>
+
+    <div class="hud-bar">
+        <button class="hud-btn" onclick="menuyeDon()">⌂ MENÜ</button>
+        <span class="hud-title">💻 SİSTEM TAMİRİ</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <span id="sys-status" style="color:red;font-family:'Orbitron';font-size:0.8rem;">DURUM: KRİTİK</span>
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="terminal">
+        <div class="terminal-header">
+            <span>ALGORİTMA KONTROL PANELİ</span>
+            <span id="bug-count">HATALAR: 5</span>
+        </div>
+
+        <div id="code-content"></div>
+        <div class="status-msg" id="status-msg"></div>
+
+        <div class="fix-panel" id="fix-panel">
+            <span style="color:#fff; margin-bottom:5px;">NASIL DÜZELTELİM?</span>
+            <div class="fix-opts-row">
+                <button class="fix-opt" id="opt-1" onclick="applyFix(1)"></button>
+                <button class="fix-opt" id="opt-2" onclick="applyFix(2)"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BAŞLAT MODAL -->
+    <div class="modal-overlay" id="startModal" style="display:flex;">
+        <div class="modal-card">
+            <h2 style="color:#0f0;">SİSTEM HATASI</h2>
+            <p>Robotun işlem adımlarında (algoritmasında) yanlışlıklar var.</p>
+            <p>Hatalı adımı bul ve düzelt.</p>
+            <button onclick="startGame()" class="hud-btn" style="font-size:1.1rem;padding:10px 25px;">BAŞLAT</button>
+        </div>
+    </div>
+
+    <!-- GÖREV MODAL -->
+    <div class="modal-overlay" id="missionModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('missionModal')">×</button>
+            <h3 class="modal-title">💻 GÖREV: SİSTEM TAMİRİ</h3>
+            <p><b style="color:#0f0;">MAT.5.2.2</b> — İşlem algoritmalarındaki hataları bul ve onar.</p>
+            <hr style="border-color:rgba(255,255,255,0.1);margin:15px 0;">
+            <p>📌 Hatalı adımı tıkla, doğru düzeltmeyi seç!</p>
+            <p>💡 İşlem önceliği: Parantez → Üs → Çarpma/Bölme → Toplama/Çıkarma</p>
+        </div>
+    </div>
+
+    <!-- KOD MODAL -->
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('codeModal')">×</button>
+            <h3 class="modal-title">💻 KOD LABORATUVARI</h3>
+            <p style="font-size:0.85rem;">Hata ayıklama (debugging) programı yazmak ister misin? "Kodu Kopyala" butonuna
+                bas ve Talent14 editörüne yapıştır!</p>
+            <div style="display:flex;justify-content:center;gap:10px;margin-top:15px;">
+                <button class="copy-btn" onclick="kopyala()" style="padding:10px 15px;font-weight:bold;">📄 KODU
+                    KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank"
+                    style="display:flex;align-items:center;justify-content:center;background:#ff9f43;color:#10142b;border-radius:6px;text-decoration:none;font-size:0.85rem;padding:10px 15px;font-weight:bold;">💻
+                    EDİTÖRDE DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        window.onclick = (e) => { if (e.target.classList.contains('modal-overlay') && e.target.id !== 'startModal') closeModal(e.target.id); };
+        function menuyeDon() { if (window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*'); else window.location.href = 'index.html'; }
+        function gorevTamamla() { if (window.parent !== window) window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 5, harf: 'M' }, '*'); else window.location.href = 'index.html'; }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); else document.exitFullscreen(); }
+        document.addEventListener('fullscreenchange', () => { document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶'; });
+        function kopyala() { fetch('ogrenci_kodu5.txt').then(r => r.text()).then(t => { navigator.clipboard.writeText(t).then(() => alert('✅ Kopyalandı!')).catch(() => alert('Hata!')); }).catch(() => alert('Bulunamadı!')); }
+
+        // Matrix Effect
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const letters = "01010101MATHEMATICS";
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#0f0";
+            ctx.font = fontSize + "px monospace";
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters.charAt(Math.floor(Math.random() * letters.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 33);
+
+        // Oyun Mantığı
+        const tasks = [
+            {
+                title: "SORU: 10 + 2 x 5",
+                steps: ["Adım 1: 10 ile 2'yi topla (Sonuç: 12)", "Adım 2: Çıkan sonucu 5 ile çarp (Sonuç: 60)"],
+                errorIndex: 0,
+                correctFix: "Adım 1: Önce 2 ile 5'i çarp (Sonuç: 10)",
+                wrongFix: "Adım 1: 10 ile 2'yi topla (Sonuç: 12)",
+                hint: "Dikkat! Çarpma işlemi toplamadan önce yapılır."
+            },
+            {
+                title: "SORU: 20 - 5 / 5",
+                steps: ["Adım 1: 20'den 5'i çıkar (Sonuç: 15)", "Adım 2: Sonucu 5'e böl (Sonuç: 3)"],
+                errorIndex: 0,
+                correctFix: "Adım 1: Önce 5'i 5'e böl (Sonuç: 1)",
+                wrongFix: "Adım 1: 20'den 5'i çıkar (Sonuç: 15)",
+                hint: "Bölme işlemi çıkarmadan önce yapılır."
+            },
+            {
+                title: "SORU: 3'ün karesi + 4",
+                steps: ["Adım 1: 3 ile 2'yi çarp (Sonuç: 6)", "Adım 2: Sonuca 4 ekle (Sonuç: 10)"],
+                errorIndex: 0,
+                correctFix: "Adım 1: 3 ile 3'ü çarp (Karesi: 9)",
+                wrongFix: "Adım 1: 3 ile 2'yi topla (Sonuç: 5)",
+                hint: "3'ün karesi demek, 3 x 3 demektir."
+            },
+            {
+                title: "SORU: 10 / 2 x 5",
+                steps: ["Adım 1: 2 ile 5'i çarp (Sonuç: 10)", "Adım 2: 10'u sonuca böl (Sonuç: 1)"],
+                errorIndex: 0,
+                correctFix: "Adım 1: Soldan başla, 10'u 2'ye böl (Sonuç: 5)",
+                wrongFix: "Adım 1: 2 ile 5'i çarp (Sonuç: 10)",
+                hint: "Çarpma ve bölme yan yanaysa, soldan sağa sırayla yapılır!"
+            },
+            {
+                title: "SORU: 2 x (3 + 4)",
+                steps: ["Adım 1: 2 ile 3'ü çarp (Sonuç: 6)", "Adım 2: Sonuca 4 ekle (Sonuç: 10)"],
+                errorIndex: 0,
+                correctFix: "Adım 1: Önce parantez içini yap (3+4=7)",
+                wrongFix: "Adım 1: 2 ile 3'ü çarp (Sonuç: 6)",
+                hint: "Parantez içi her zaman en önceliklidir!"
+            }
+        ];
+
+        let currentTask = 0;
+        let selectedLineIndex = -1;
+
+        function startGame() {
+            document.getElementById('startModal').style.display = 'none';
+            loadTask();
+        }
+
+        function loadTask() {
+            if (currentTask >= tasks.length) {
+                document.getElementById('sys-status').innerText = "STABİL";
+                document.getElementById('sys-status').style.color = "#0f0";
+                gorevTamamla();
+                return;
+            }
+
+            document.getElementById('bug-count').innerText = "HATALAR: " + (tasks.length - currentTask);
+            document.getElementById('status-msg').innerText = "Hatalı adımı bul ve tıkla...";
+            document.getElementById('fix-panel').style.display = 'none';
+            selectedLineIndex = -1;
+
+            const content = document.getElementById('code-content');
+            content.innerHTML = "";
+
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'problem-title';
+            titleDiv.innerText = tasks[currentTask].title;
+            content.appendChild(titleDiv);
+
+            tasks[currentTask].steps.forEach((line, idx) => {
+                const div = document.createElement('div');
+                div.className = 'step-line';
+                div.innerHTML = `<span class="step-num">${idx + 1}</span> ${line}`;
+                div.onclick = () => selectLine(idx, div);
+                div.id = 'line-' + idx;
+                content.appendChild(div);
+            });
+        }
+
+        function selectLine(idx, el) {
+            document.querySelectorAll('.step-line').forEach(d => d.style.background = 'rgba(255,255,255,0.05)');
+            el.style.background = 'rgba(0, 255, 0, 0.2)';
+
+            selectedLineIndex = idx;
+            document.getElementById('status-msg').innerText = "Adım " + (idx + 1) + " inceleniyor...";
+
+            if (idx === tasks[currentTask].errorIndex) {
+                setTimeout(() => {
+                    document.getElementById('fix-panel').style.display = 'flex';
+                    const correct = tasks[currentTask].correctFix;
+                    const wrong = tasks[currentTask].wrongFix;
+
+                    if (Math.random() > 0.5) {
+                        document.getElementById('opt-1').innerText = correct; document.getElementById('opt-1').dataset.val = "correct";
+                        document.getElementById('opt-2').innerText = wrong; document.getElementById('opt-2').dataset.val = "wrong";
+                    } else {
+                        document.getElementById('opt-1').innerText = wrong; document.getElementById('opt-1').dataset.val = "wrong";
+                        document.getElementById('opt-2').innerText = correct; document.getElementById('opt-2').dataset.val = "correct";
+                    }
+                }, 500);
+            } else {
+                document.getElementById('status-msg').innerText = "Bu adımda bir sorun görünmüyor.";
+                document.getElementById('fix-panel').style.display = 'none';
+            }
+        }
+
+        function applyFix(optNum) {
+            const btn = document.getElementById('opt-' + optNum);
+            const val = btn.dataset.val;
+
+            if (val === "correct") {
+                const lineEl = document.getElementById('line-' + selectedLineIndex);
+                lineEl.innerHTML = `<span class="step-num">${selectedLineIndex + 1}</span> ${btn.innerText} <span style="color:#0f0;"> ✔ DÜZELDİ</span>`;
+                lineEl.classList.add('fixed');
+
+                document.getElementById('status-msg').innerText = "SİSTEM DÜZELDİ! Harika.";
+                document.getElementById('status-msg').style.color = "#0f0";
+                document.getElementById('fix-panel').style.display = 'none';
+
+                setTimeout(() => {
+                    document.getElementById('status-msg').innerText = "";
+                    document.getElementById('status-msg').style.color = "#f00";
+                    currentTask++;
+                    loadTask();
+                }, 1500);
+            } else {
+                document.getElementById('status-msg').innerText = "YANLIŞ DÜZELTME! " + tasks[currentTask].hint;
+                document.getElementById('status-msg').style.color = "#f00";
+            }
+        }
+    </script>
+</body>
+
+</html>

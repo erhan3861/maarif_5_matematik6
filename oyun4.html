@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enerji Akışı - Görev 4</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Fredoka:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            background: #1e272e;
+            font-family: 'Fredoka', sans-serif;
+            color: #dfe6e9;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .grid-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+        }
+
+        .hud-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(13, 21, 48, 0.95);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid rgba(84, 160, 255, 0.3);
+        }
+
+        .hud-title {
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            color: #54a0ff;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Fredoka';
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover {
+            background: #54a0ff;
+            color: #000;
+        }
+
+        .btn-code {
+            border-color: #a29bfe;
+            color: #a29bfe;
+        }
+
+        .btn-code:hover {
+            background: #a29bfe;
+            color: #000;
+        }
+
+        .pipeline-container {
+            position: relative;
+            width: 800px;
+            height: 500px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #576574;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .source-box {
+            position: absolute;
+            top: 50px;
+            left: 50px;
+            background: #2f3542;
+            border: 2px solid #ffd32a;
+            padding: 15px;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 0 20px #ffd32a;
+            z-index: 10;
+        }
+
+        .target-box {
+            position: absolute;
+            top: 50px;
+            right: 50px;
+            background: #2f3542;
+            border: 2px solid #00d2d3;
+            padding: 15px;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 0 20px #00d2d3;
+            opacity: 0.5;
+            z-index: 10;
+        }
+
+        .target-box.active {
+            opacity: 1;
+            background: #00d2d3;
+            color: #000;
+            box-shadow: 0 0 40px #00d2d3;
+        }
+
+        .expr-display {
+            position: absolute;
+            top: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.5rem;
+            font-family: 'Orbitron';
+            color: #fff;
+            text-shadow: 0 0 10px #54a0ff;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 10px 30px;
+            border-radius: 10px;
+            border: 1px solid #54a0ff;
+        }
+
+        .pipes-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .pipe-path {
+            fill: none;
+            stroke: #576574;
+            stroke-width: 15;
+            stroke-linecap: round;
+        }
+
+        .energy-flow {
+            fill: none;
+            stroke: #54a0ff;
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 2000;
+            stroke-dashoffset: 2000;
+            transition: stroke-dashoffset 2s linear;
+        }
+
+        .valve {
+            position: absolute;
+            width: 100px;
+            height: 60px;
+            background: #2d3436;
+            border: 2px solid #7f8fa6;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.5rem;
+            font-family: 'Orbitron';
+            transition: 0.3s;
+            z-index: 20;
+        }
+
+        .valve:hover {
+            transform: scale(1.1);
+            border-color: #fff;
+        }
+
+        .valve.correct {
+            border-color: #00d2d3;
+            background: rgba(0, 210, 211, 0.2);
+        }
+
+        .valve.wrong {
+            border-color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.2);
+        }
+
+        .valve-a {
+            bottom: 100px;
+            left: 200px;
+        }
+
+        .valve-b {
+            bottom: 100px;
+            right: 200px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-card {
+            background: #10142b;
+            border-radius: 15px;
+            padding: 22px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+            color: #c8d6e5;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 4px solid #54a0ff;
+            text-align: center;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .modal-close:hover {
+            color: #f44336;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron';
+            color: #54a0ff;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .code-box {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #79c0ff;
+            max-height: 180px;
+            overflow-y: auto;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 18px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Fredoka';
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="grid-bg"></div>
+
+    <div class="hud-bar">
+        <button class="hud-btn" onclick="menuyeDon()">⌂ MENÜ</button>
+        <span class="hud-title">⚡ ENERJİ AKIŞI</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-family:'Orbitron';font-size:0.85rem;color:#54a0ff;">AKIŞ: <span
+                    id="level-txt">1/5</span></span>
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="pipeline-container">
+        <svg class="pipes-svg">
+            <path d="M 90 90 L 400 90 L 400 180" class="pipe-path" />
+            <path d="M 90 90 L 400 90 L 400 180" class="energy-flow" id="flow-main" />
+            <path d="M 400 180 L 250 180 L 250 400" class="pipe-path" />
+            <path d="M 400 180 L 250 180 L 250 400" class="energy-flow" id="flow-a" />
+            <path d="M 400 180 L 550 180 L 550 400" class="pipe-path" />
+            <path d="M 400 180 L 550 180 L 550 400" class="energy-flow" id="flow-b" />
+        </svg>
+
+        <div class="source-box">⚡</div>
+        <div class="target-box" id="target">🔋</div>
+        <div class="expr-display" id="expr">10 - 4 + 2</div>
+        <div class="valve valve-a" id="btn-a" onclick="checkAnswer('a')">8</div>
+        <div class="valve valve-b" id="btn-b" onclick="checkAnswer('b')">6</div>
+    </div>
+
+    <!-- BAŞLAT MODAL -->
+    <div class="modal-overlay" id="startModal" style="display:flex;">
+        <div class="modal-card">
+            <h2 style="color:#54a0ff;">ENERJİ AKIŞI</h2>
+            <p>Aynı öncelikli işlemlerde kural basittir:</p>
+            <h2 style="color:#fff;">SOLDAN SAĞA</h2>
+            <button onclick="startGame()" class="hud-btn" style="font-size:1.1rem;padding:10px 25px;">BAŞLAT</button>
+        </div>
+    </div>
+
+    <!-- GÖREV MODAL -->
+    <div class="modal-overlay" id="missionModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('missionModal')">×</button>
+            <h3 class="modal-title">⚡ GÖREV: ENERJİ AKIŞI</h3>
+            <p><b style="color:#54a0ff;">MAT.5.2.2</b> — Soldan sağa kuralını uygula.</p>
+            <hr style="border-color:rgba(255,255,255,0.1);margin:15px 0;">
+            <p>📌 Aynı öncelikli operatörlerde soldan sağa ilerle!</p>
+            <p>💡 12 - 4 + 2 → Önce 12-4=8, sonra 8+2=10</p>
+        </div>
+    </div>
+
+    <!-- KOD MODAL -->
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('codeModal')">×</button>
+            <h3 class="modal-title">💻 KOD LABORATUVARI</h3>
+            <p style="font-size:0.85rem;">Enerji akışını kodlayarak soldan sağa kuralını öğren! "Kodu Kopyala" butonuna
+                bas ve Talent14 editörüne yapıştır!</p>
+            <div style="display:flex;justify-content:center;gap:10px;margin-top:15px;">
+                <button class="copy-btn" onclick="kopyala()" style="padding:10px 15px;font-weight:bold;">📄 KODU
+                    KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank"
+                    style="display:flex;align-items:center;justify-content:center;background:#ff9f43;color:#10142b;border-radius:6px;text-decoration:none;font-size:0.85rem;padding:10px 15px;font-weight:bold;">💻
+                    EDİTÖRDE DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        window.onclick = (e) => { if (e.target.classList.contains('modal-overlay') && e.target.id !== 'startModal') closeModal(e.target.id); };
+        function menuyeDon() { if (window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*'); else window.location.href = 'index.html'; }
+        function gorevTamamla() { if (window.parent !== window) window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 4, harf: 'E' }, '*'); else window.location.href = 'index.html'; }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); else document.exitFullscreen(); }
+        document.addEventListener('fullscreenchange', () => { document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶'; });
+        function kopyala() { fetch('ogrenci_kodu4.txt').then(r => r.text()).then(t => { navigator.clipboard.writeText(t).then(() => alert('✅ Kopyalandı!')).catch(() => alert('Hata!')); }).catch(() => alert('Bulunamadı!')); }
+
+        const levels = [
+            { q: "12 - 4 + 2", a: 10, b: 6, correct: 'a', hint: "Soldan başla: 12-4=8, sonra 8+2=10" },
+            { q: "20 / 5 x 2", a: 2, b: 8, correct: 'b', hint: "Soldan başla: 20/5=4, sonra 4x2=8" },
+            { q: "40 x 2 / 10", a: 8, b: 400, correct: 'a', hint: "Soldan başla: 40x2=80, sonra 80/10=8" },
+            { q: "15 + 5 - 10", a: 10, b: 20, correct: 'a', hint: "Soldan başla: 15+5=20, sonra 20-10=10" },
+            { q: "8 / 2 x 4", a: 1, b: 16, correct: 'b', hint: "Soldan başla: 8/2=4, sonra 4x4=16" }
+        ];
+
+        let currentLevel = 0;
+        let isLocked = false;
+
+        function startGame() {
+            document.getElementById('startModal').style.display = 'none';
+            loadLevel();
+        }
+
+        function loadLevel() {
+            if (currentLevel >= levels.length) {
+                gorevTamamla();
+                return;
+            }
+
+            const data = levels[currentLevel];
+            document.getElementById('level-txt').innerText = (currentLevel + 1) + "/" + levels.length;
+            document.getElementById('expr').innerText = data.q;
+
+            const btnA = document.getElementById('btn-a');
+            const btnB = document.getElementById('btn-b');
+
+            btnA.innerText = data.a;
+            btnB.innerText = data.b;
+            btnA.className = "valve valve-a";
+            btnB.className = "valve valve-b";
+
+            document.getElementById('flow-main').style.strokeDashoffset = 2000;
+            document.getElementById('flow-a').style.strokeDashoffset = 2000;
+            document.getElementById('flow-b').style.strokeDashoffset = 2000;
+
+            setTimeout(() => {
+                document.getElementById('flow-main').style.strokeDashoffset = 1800;
+            }, 100);
+
+            isLocked = false;
+        }
+
+        function checkAnswer(choice) {
+            if (isLocked) return;
+            isLocked = true;
+
+            const data = levels[currentLevel];
+            const btn = document.getElementById('btn-' + choice);
+            const flow = document.getElementById('flow-' + choice);
+
+            if (choice === data.correct) {
+                btn.classList.add('correct');
+                flow.style.strokeDashoffset = 0;
+
+                setTimeout(() => {
+                    document.getElementById('target').classList.add('active');
+                    setTimeout(() => {
+                        document.getElementById('target').classList.remove('active');
+                        currentLevel++;
+                        loadLevel();
+                    }, 1000);
+                }, 2000);
+            } else {
+                btn.classList.add('wrong');
+                alert("HATA: Akış tıkandı! " + data.hint);
+                isLocked = false;
+                btn.classList.remove('wrong');
+            }
+        }
+    </script>
+</body>
+
+</html>

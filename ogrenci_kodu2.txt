@@ -1,0 +1,178 @@
+<!-- ============================================================
+   🛡️ KALKAN SAVUNMASI - ÖĞRENCİ KODU
+   📌 Konu: Parantez kullanımı ve işlem önceliği
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Kalkan Savunması - Kodlama Pratiği</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #1a1a2e;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h2 { color: #feca57; }
+
+        .panel {
+            background: rgba(254, 202, 87, 0.1);
+            border: 2px solid #feca57;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .sonuc-kutu {
+            background: rgba(254, 202, 87, 0.15);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #feca57;
+            max-width: 500px;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 10px;
+        }
+
+        button {
+            background: #feca57;
+            color: #000;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover { background: #f0b429; }
+
+        .karsilastirma {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .kutu {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #feca57;
+            border-radius: 10px;
+            padding: 15px 20px;
+            min-width: 180px;
+        }
+
+        .kutu h3 { margin: 0 0 10px 0; font-size: 1rem; }
+        .buyuk { font-size: 2rem; font-weight: bold; color: #feca57; }
+    </style>
+</head>
+<body>
+
+    <h2>🛡️ Kalkan Savunması - Parantez Gücü</h2>
+
+    <div class="panel">
+        <p>Parantezin etkisini gör! İki işlemi karşılaştır:</p>
+        
+        <div class="karsilastirma">
+            <div class="kutu">
+                <h3>Parantezsiz</h3>
+                <p>2 + 3 × 4</p>
+                <div class="buyuk" id="sonuc1">?</div>
+            </div>
+            <div class="kutu">
+                <h3>Parantezli</h3>
+                <p>(2 + 3) × 4</p>
+                <div class="buyuk" id="sonuc2">?</div>
+            </div>
+        </div>
+
+        <button onclick="hesapla()">🛡️ Hesapla</button>
+        <button onclick="temizle()">🗑️ Temizle</button>
+    </div>
+
+    <div class="sonuc-kutu" id="mesaj">
+        "Hesapla" butonuna bas ve farkı gör!
+    </div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: PARANTEZSİZ İŞLEM
+    // ============================================================
+    
+    // Parantezsiz: Çarpma önce yapılır!
+    // 2 + 3 × 4 → Önce 3×4=12, sonra 2+12 = 14
+    let normal = 2 + 3 * 4;
+
+    // ============================================================
+    // 📚 BÖLÜM 2: PARANTEZLİ İŞLEM
+    // ============================================================
+
+    // Parantezli: Parantez içi önce yapılır!
+    // (2 + 3) × 4 → Önce (2+3)=5, sonra 5×4 = 20
+    let ozel = (2 + 3) * 4;
+
+    // ============================================================
+    // 📚 BÖLÜM 3: KARŞILAŞTIRMA FONKSİYONU
+    // ============================================================
+
+    function hesapla() {
+        // Sonuçları ekrana yaz
+        document.getElementById('sonuc1').innerText = normal;
+        document.getElementById('sonuc2').innerText = ozel;
+
+        // if/else = Koşullu çalışma
+        // Hangi sonuç büyükse o mesajı gösterir
+        let mesaj = '';
+        if (ozel > normal) {
+            mesaj = '🛡️ Parantez sonucu değiştirdi! ' + ozel + ' > ' + normal;
+            mesaj += '<br>📌 Parantez kullanarak işlem sırasını kontrol edebilirsin!';
+        } else {
+            mesaj = 'Sonuçlar eşit veya parantezsiz daha büyük.';
+        }
+
+        document.getElementById('mesaj').innerHTML = mesaj;
+    }
+
+    function temizle() {
+        document.getElementById('sonuc1').innerText = '?';
+        document.getElementById('sonuc2').innerText = '?';
+        document.getElementById('mesaj').innerText = '"Hesapla" butonuna bas ve farkı gör!';
+    }
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Farklı sayılarla dene
+    → let normal = 2 + 3 * 4 satırını bul
+    → 2 + 3 * 4 yerine 5 + 2 * 6 yaz
+    → Aynı satırda parantezli versiyonu da güncelle
+    → Sonuç ne oldu?
+
+    GÖREV 2 (Kolay): Kutu rengini değiştir
+    → .kutu sınıfında border rengini '#00d2d3' yap
+
+    GÖREV 3 (Orta): Üçüncü bir kutu ekle
+    → İç içe parantez: ((2 + 3) × 4) - 10
+    → HTML'e yeni bir kutu div'i ekle
+
+    GÖREV 4 (Zor): Sonuç 50'den büyükse uyarı ver
+    → hesapla() fonksiyonuna ekle:
+    → if (ozel > 50) { alert("Kalkan gücü fazla!"); }
+
+    ============================================================ -->
+
+</body>
+</html>

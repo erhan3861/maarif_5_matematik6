@@ -1,0 +1,166 @@
+<!-- ============================================================
+   🚀 ROKET ROTASI - ÖĞRENCİ KODU
+   📌 Konu: Çarpma/bölme önceliği
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Roket Rotası - Kodlama Pratiği</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #0a0a1a;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h2 { color: #0984e3; }
+
+        .panel {
+            background: rgba(9, 132, 227, 0.1);
+            border: 2px solid #0984e3;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .sonuc-kutu {
+            background: rgba(9, 132, 227, 0.15);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #0984e3;
+            max-width: 500px;
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 10px;
+        }
+
+        button {
+            background: #0984e3;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover { background: #0770c2; }
+
+        .roket { font-size: 4rem; margin: 10px; }
+
+        .adim {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #0984e3;
+            padding: 8px 15px;
+            margin: 5px 0;
+            text-align: left;
+            border-radius: 0 8px 8px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🚀 Roket Rotası - Çarpma/Bölme Önceliği</h2>
+
+    <div class="panel">
+        <div class="roket" id="roket">🚀</div>
+        <p>İşlem: <strong id="islem-text">10 + 5 × 2</strong></p>
+        
+        <button onclick="adimAdimCoz()">📏 Adım Adım Çöz</button>
+        <button onclick="sonrakiSoru()">▶ Sonraki Soru</button>
+        <button onclick="temizle()">🗑️ Temizle</button>
+    </div>
+
+    <div class="sonuc-kutu" id="mesaj">
+        "Adım Adım Çöz" butonuna basarak işlem önceliğini gör!
+    </div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: SORU VERİLERİ (DİZİ)
+    // ============================================================
+    
+    // Dizi (Array): Birden fazla veriyi sıralı saklayan yapı
+    const sorular = [
+        { islem: "10 + 5 × 2", adim1: "Önce çarpma: 5 × 2 = 10", adim2: "Sonra toplama: 10 + 10 = 20", sonuc: 20 },
+        { islem: "20 - 10 / 2", adim1: "Önce bölme: 10 / 2 = 5", adim2: "Sonra çıkarma: 20 - 5 = 15", sonuc: 15 },
+        { islem: "4 + 4 × 4", adim1: "Önce çarpma: 4 × 4 = 16", adim2: "Sonra toplama: 4 + 16 = 20", sonuc: 20 },
+        { islem: "50 / 5 + 5", adim1: "Önce bölme: 50 / 5 = 10", adim2: "Sonra toplama: 10 + 5 = 15", sonuc: 15 }
+    ];
+
+    // ============================================================
+    // 📚 BÖLÜM 2: DEĞİŞKENLER
+    // ============================================================
+
+    let mevcutSoru = 0;  // Şu anki soru indeksi
+
+    // ============================================================
+    // 📚 BÖLÜM 3: FONKSİYONLAR
+    // ============================================================
+
+    function adimAdimCoz() {
+        const soru = sorular[mevcutSoru];
+        
+        // innerHTML = HTML içeriği değiştirme
+        document.getElementById('mesaj').innerHTML = 
+            '<div class="adim">📌 ' + soru.islem + '</div>' +
+            '<div class="adim">1️⃣ ' + soru.adim1 + '</div>' +
+            '<div class="adim">2️⃣ ' + soru.adim2 + '</div>' +
+            '<div class="adim" style="border-color:#2ecc71;color:#2ecc71;">✅ Sonuç = ' + soru.sonuc + '</div>';
+        
+        document.getElementById('roket').innerText = '✨';
+        setTimeout(() => { document.getElementById('roket').innerText = '🚀'; }, 1500);
+    }
+
+    function sonrakiSoru() {
+        // Modülo (%) operatörü: Bölümden kalanı verir
+        // Dizinin sonuna gelince başa döner
+        mevcutSoru = (mevcutSoru + 1) % sorular.length;
+        
+        document.getElementById('islem-text').innerText = sorular[mevcutSoru].islem;
+        document.getElementById('mesaj').innerText = '"Adım Adım Çöz" butonuna bas!';
+    }
+
+    function temizle() {
+        mevcutSoru = 0;
+        document.getElementById('islem-text').innerText = sorular[0].islem;
+        document.getElementById('mesaj').innerText = '"Adım Adım Çöz" butonuna basarak işlem önceliğini gör!';
+        document.getElementById('roket').innerText = '🚀';
+    }
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Yeni bir soru ekle
+    → sorular dizisine yeni bir obje ekle:
+    → { islem: "3 + 9 / 3", adim1: "Önce bölme: 9/3=3", adim2: "Sonra toplama: 3+3=6", sonuc: 6 }
+
+    GÖREV 2 (Kolay): Roket emojisini değiştir
+    → HTML'de 🚀 yerine ✈️ veya 🛸 kullan
+
+    GÖREV 3 (Orta): Adım rengini değiştir
+    → .adim CSS sınıfında border-left rengini '#ff9f43' yap
+
+    GÖREV 4 (Zor): Sonucu tahmin ettir
+    → adimAdimCoz() fonksiyonundan önce bir prompt() ekle:
+    → let tahmin = prompt("Sonucu tahmin et!");
+    → if (tahmin == soru.sonuc) alert("Doğru!"); else alert("Yanlış!");
+
+    ============================================================ -->
+
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAT.5.2.2 — İşlem Galaksisi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Fredoka:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: #10142b;
+            background-image:
+                radial-gradient(ellipse at 20% 20%, rgba(0, 210, 211, 0.07) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(162, 155, 254, 0.07) 0%, transparent 50%);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            text-align: center;
+            padding: 18px 20px 12px;
+            flex-shrink: 0;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(0, 210, 211, 0.15);
+        }
+
+        .theme-tag {
+            font-size: 0.75rem;
+            color: #00d2d3;
+            font-family: 'Orbitron';
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        h1 {
+            font-family: 'Orbitron';
+            font-size: 2.15rem;
+            color: #fff;
+            letter-spacing: 1px;
+            text-shadow: 0 0 20px rgba(0, 210, 211, 0.5);
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 4px;
+        }
+
+        /* ===== KART IZGARASI ===== */
+        .grid-wrapper {
+            flex-shrink: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 20px 0;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 95%;
+            max-width: 850px;
+            margin-bottom: 15px;
+        }
+
+        /* ===== OYUN KARTI ===== */
+        .game-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            text-decoration: none;
+            color: #e0e0e0;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            height: 168px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 60%;
+            height: 300%;
+            background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.07) 50%, transparent 60%);
+            transition: 0.6s;
+            pointer-events: none;
+        }
+
+        .game-card:hover::before {
+            top: -50%;
+            left: 150%;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-1:hover {
+            border-color: #00d2d3;
+            box-shadow: 0 12px 30px rgba(0, 210, 211, 0.2);
+        }
+
+        .card-2:hover {
+            border-color: #a29bfe;
+            box-shadow: 0 12px 30px rgba(162, 155, 254, 0.2);
+        }
+
+        .card-3:hover {
+            border-color: #ff9f43;
+            box-shadow: 0 12px 30px rgba(255, 159, 67, 0.2);
+        }
+
+        .card-4:hover {
+            border-color: #feca57;
+            box-shadow: 0 12px 30px rgba(254, 202, 87, 0.2);
+        }
+
+        .card-5:hover {
+            border-color: #ee5253;
+            box-shadow: 0 12px 30px rgba(238, 82, 83, 0.2);
+        }
+
+        .card-6:hover {
+            border-color: #54a0ff;
+            box-shadow: 0 12px 30px rgba(84, 160, 255, 0.2);
+        }
+
+        .card-icon {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .card-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .card-desc {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.45);
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+
+        .card-num {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            font-family: 'Orbitron';
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .game-card.completed {
+            border-color: rgba(46, 213, 115, 0.5) !important;
+        }
+
+        .game-card.completed::after {
+            content: '✓';
+            position: absolute;
+            top: 8px;
+            left: 12px;
+            color: #2ed573;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        /* ===== ŞİFRE PANELİ ===== */
+        .password-panel {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid #ff9f43;
+            padding: 10px 24px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            animation: panelPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes panelPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 5px rgba(255, 159, 67, 0.2);
+            }
+
+            50% {
+                box-shadow: 0 0 15px rgba(255, 159, 67, 0.4);
+            }
+        }
+
+        .letter-box {
+            width: 38px;
+            height: 38px;
+            background: #1e2749;
+            border: 2px solid #34495e;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+            transition: all 0.5s ease;
+            color: #8395a7;
+        }
+
+        .letter-box.active {
+            background: #00d2d3;
+            color: #fff;
+            border-color: #fff;
+            box-shadow: 0 0 15px rgba(0, 210, 211, 0.6);
+            transform: scale(1.1);
+        }
+
+        @keyframes letterReveal {
+            0% {
+                transform: scale(0.5) rotateY(180deg);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1.1) rotateY(0deg);
+                opacity: 1;
+            }
+        }
+
+        .letter-box.reveal {
+            animation: letterReveal 0.6s ease forwards;
+        }
+
+        /* ===== GAME VIEW (iframe) ===== */
+        #game-view {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 500;
+            display: none;
+            flex-direction: column;
+        }
+
+        #game-view.active {
+            display: flex;
+        }
+
+        #game-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* ===== BAŞARI MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pass-modal {
+            background: #0d1530;
+            border: 1px solid #ff9f43;
+            box-shadow: 0 0 30px rgba(255, 159, 67, 0.25);
+            border-radius: 18px;
+            padding: 32px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pass-modal h2 {
+            font-family: 'Orbitron';
+            color: #00d2d3;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 10px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .modal-close-btn {
+            margin-top: 20px;
+            padding: 10px 30px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Fredoka';
+            font-size: 1rem;
+        }
+
+        /* ===== TAM EKRAN ===== */
+        #fullscreen-btn {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 200;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.5);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        #fullscreen-btn:hover {
+            background: rgba(0, 210, 211, 0.3);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="theme-tag">2.Tema: Sayılar ve İşlemler</div>
+        <h1>MAT.5.2.2 — İşlem Galaksisi</h1>
+        <div class="subtitle">İşlem önceliği protokollerini uygula, galaksiyi kurtaran şifreyi bul</div>
+    </header>
+
+    <div class="grid-wrapper">
+        <div class="grid-container">
+            <div class="game-card card-1" id="card-1" onclick="oyunAc('oyun1.html', 1)">
+                <span class="card-num">01</span>
+                <span class="card-icon">⚛️</span>
+                <div class="card-title">Güç Reaktörü</div>
+                <div class="card-desc">Üslü sayıların gücünü kullanarak reaktörü çalıştır.</div>
+            </div>
+            <div class="game-card card-2" id="card-2" onclick="oyunAc('oyun2.html', 2)">
+                <span class="card-num">02</span>
+                <span class="card-icon">🛡️</span>
+                <div class="card-title">Kalkan Savunması</div>
+                <div class="card-desc">Parantezli işlemlerle gelen saldırıları engelle.</div>
+            </div>
+            <div class="game-card card-3" id="card-3" onclick="oyunAc('oyun3.html', 3)">
+                <span class="card-num">03</span>
+                <span class="card-icon">🚀</span>
+                <div class="card-title">Roket Rotası</div>
+                <div class="card-desc">Çarpma ve bölme önceliğini kullanarak roketi uçur.</div>
+            </div>
+            <div class="game-card card-4" id="card-4" onclick="oyunAc('oyun4.html', 4)">
+                <span class="card-num">04</span>
+                <span class="card-icon">⚡</span>
+                <div class="card-title">Enerji Akışı</div>
+                <div class="card-desc">Soldan sağa kuralını takip ederek boruları bağla.</div>
+            </div>
+            <div class="game-card card-5" id="card-5" onclick="oyunAc('oyun5.html', 5)">
+                <span class="card-num">05</span>
+                <span class="card-icon">💻</span>
+                <div class="card-title">Sistem Tamiri</div>
+                <div class="card-desc">İşlem algoritmalarındaki hataları bul ve onar.</div>
+            </div>
+            <div class="game-card card-6" id="card-6" onclick="oyunAc('oyun6.html', 6)">
+                <span class="card-num">06</span>
+                <span class="card-icon">📝</span>
+                <div class="card-title">Senaryo Üreticisi</div>
+                <div class="card-desc">Gerçek hayat hikayelerini matematiksel ifadeye dönüştür.</div>
+            </div>
+        </div>
+
+        <!-- ŞİFRE PANELİ — mat10 standardı -->
+        <div class="password-panel">
+            <span style="font-family:'Orbitron'; font-size:0.9rem; color:#ff9f43; flex-shrink:0;">GİZLİ ŞİFRE:</span>
+            <div class="letter-box" id="box-1">?</div>
+            <div class="letter-box" id="box-2">?</div>
+            <div class="letter-box" id="box-3">?</div>
+            <div class="letter-box" id="box-4">?</div>
+            <div class="letter-box" id="box-5">?</div>
+            <div class="letter-box" id="box-6">?</div>
+        </div>
+    </div>
+
+    <!-- IFRAME OYUN ALANI -->
+    <div id="game-view">
+        <iframe id="game-frame" src="" title="Oyun"></iframe>
+    </div>
+
+    <!-- BAŞARI MODAL -->
+    <div class="modal-overlay" id="successModal" onclick="this.style.display='none'">
+        <div class="pass-modal" onclick="event.stopPropagation()">
+            <span class="success-icon">🚀</span>
+            <h2>TEBRİKLER!</h2>
+            <p style="color:#aaa; margin-top:10px;">Tüm işlem önceliği görevlerini tamamladın. Artık bir
+                <b style="color:#00d2d3;">Galaksi Kahramanısın!</b>
+            </p>
+            <button class="modal-close-btn" onclick="document.getElementById('successModal').style.display='none'">KAPAT
+                ✕</button>
+        </div>
+    </div>
+
+    <button id="fullscreen-btn" onclick="toggleFullScreen()">⛶</button>
+
+    <script>
+        // Şifre: İŞLEME (6 harf)
+        const SIFRE = "İŞLEME";
+        const HARF_MAP = { 1: "İ", 2: "Ş", 3: "L", 4: "E", 5: "M", 6: "E" };
+
+        const toplananHarfler = {};
+
+        function oyunAc(url, id) {
+            document.getElementById('game-view').classList.add('active');
+            document.getElementById('game-frame').src = url;
+        }
+
+        function oyunKapat() {
+            document.getElementById('game-view').classList.remove('active');
+            document.getElementById('game-frame').src = '';
+        }
+
+        window.addEventListener('message', function (event) {
+            const data = event.data;
+            if (!data || !data.tip) return;
+
+            if (data.tip === 'MENUYE_DON') {
+                oyunKapat();
+            }
+
+            if (data.tip === 'GOREV_TAMAM') {
+                const id = data.id;
+                const harf = data.harf || HARF_MAP[id];
+                toplananHarfler[id] = harf;
+
+                // Kartı tamamlandı işaretle
+                const kart = document.getElementById('card-' + id);
+                if (kart) kart.classList.add('completed');
+
+                // Harf paneline ekle
+                harfleriGuncelle(id, harf);
+
+                // Oyunu kapat
+                oyunKapat();
+
+                // Şifre tamamlandı mı kontrol et
+                sifreKontrol();
+            }
+        });
+
+        function harfleriGuncelle(id, harf) {
+            const box = document.getElementById('box-' + id);
+            if (!box) return;
+            box.textContent = harf;
+            box.classList.add('active');
+            box.classList.add('reveal');
+        }
+
+        function sifreKontrol() {
+            const boxes = document.querySelectorAll('.letter-box');
+            let toplanmis = '';
+            boxes.forEach(b => {
+                if (b.textContent !== '?') toplanmis += b.textContent;
+            });
+            if (toplanmis === SIFRE) {
+                setTimeout(() => {
+                    document.getElementById('successModal').style.display = 'flex';
+                }, 600);
+            }
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement)
+                document.documentElement.requestFullscreen().catch(() => { });
+            else document.exitFullscreen();
+        }
+        document.addEventListener('fullscreenchange', () => {
+            document.getElementById('fullscreen-btn').innerText =
+                document.fullscreenElement ? '↙' : '⛶';
+        });
+    </script>
+</body>
+
+</html>

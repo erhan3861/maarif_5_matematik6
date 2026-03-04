@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senaryo Üreticisi - Görev 6</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Fredoka:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            background: #050510;
+            color: #fff;
+            font-family: 'Fredoka', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .holo-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(0, 168, 255, 0.1), transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(255, 159, 67, 0.1), transparent 50%);
+            z-index: -1;
+        }
+
+        .grid-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 100% 50px;
+            z-index: -1;
+        }
+
+        .hud-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(5, 5, 16, 0.95);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 159, 67, 0.3);
+        }
+
+        .hud-title {
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            color: #ff9f43;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Fredoka';
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover {
+            background: #ff9f43;
+            color: #000;
+        }
+
+        .btn-code {
+            border-color: #a29bfe;
+            color: #a29bfe;
+        }
+
+        .btn-code:hover {
+            background: #a29bfe;
+            color: #000;
+        }
+
+        .main-panel {
+            display: flex;
+            gap: 40px;
+            width: 90%;
+            max-width: 1000px;
+            height: 60vh;
+            align-items: center;
+        }
+
+        .message-box {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #00a8ff;
+            padding: 30px;
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 168, 255, 0.2);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .message-title {
+            position: absolute;
+            top: -15px;
+            left: 30px;
+            background: #050510;
+            color: #00a8ff;
+            padding: 0 10px;
+            font-family: 'Orbitron';
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        .message-text {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        .options-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .option-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card:hover {
+            background: rgba(255, 159, 67, 0.2);
+            border-color: #ff9f43;
+            transform: translateX(10px);
+        }
+
+        .option-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .option-sub {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-card {
+            background: #10142b;
+            border-radius: 15px;
+            padding: 22px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+            color: #c8d6e5;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 4px solid #ff9f43;
+            text-align: center;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .modal-close:hover {
+            color: #f44336;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron';
+            color: #ff9f43;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .code-box {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #79c0ff;
+            max-height: 180px;
+            overflow-y: auto;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 18px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Fredoka';
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="holo-bg"></div>
+    <div class="grid-lines"></div>
+
+    <div class="hud-bar">
+        <button class="hud-btn" onclick="menuyeDon()">⌂ MENÜ</button>
+        <span class="hud-title">📝 SENARYO ÜRETİCİSİ</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-family:'Orbitron';font-size:0.85rem;color:#ff9f43;">GÖREV: <span
+                    id="level-idx">1/5</span></span>
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="main-panel">
+        <div class="message-box">
+            <div class="message-title">GELEN MESAJ</div>
+            <div class="message-text" id="story-txt">...</div>
+        </div>
+
+        <div class="options-box" id="opts-container"></div>
+    </div>
+
+    <!-- BAŞLAT MODAL -->
+    <div class="modal-overlay" id="startModal" style="display:flex;">
+        <div class="modal-card">
+            <h2 style="color:#ff9f43;">SENARYO ÜRETİCİSİ</h2>
+            <p>Matematiksel ifadeler birer hikayedir.</p>
+            <p>Verilen duruma en uygun işlemi eşleştir.</p>
+            <button onclick="startGame()" class="hud-btn" style="font-size:1.1rem;padding:10px 25px;">BAŞLAT</button>
+        </div>
+    </div>
+
+    <!-- GÖREV MODAL -->
+    <div class="modal-overlay" id="missionModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('missionModal')">×</button>
+            <h3 class="modal-title">📝 GÖREV: SENARYO ÜRETİCİSİ</h3>
+            <p><b style="color:#ff9f43;">MAT.5.2.2</b> — Hikaye ile doğru matematik ifadesini eşleştir.</p>
+            <hr style="border-color:rgba(255,255,255,0.1);margin:15px 0;">
+            <p>📌 Verilen senaryoyu analiz et, doğru işlemi seç!</p>
+            <p>💡 İşlem önceliğini unutma: Parantez → Çarpma/Bölme → Toplama/Çıkarma</p>
+        </div>
+    </div>
+
+    <!-- KOD MODAL -->
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('codeModal')">×</button>
+            <h3 class="modal-title">💻 KOD LABORATUVARI</h3>
+            <p style="font-size:0.85rem;">Senaryo eşleştirme programı yazmak ister misin? "Kodu Kopyala" butonuna bas ve
+                Talent14 editörüne yapıştır!</p>
+            <div style="display:flex;justify-content:center;gap:10px;margin-top:15px;">
+                <button class="copy-btn" onclick="kopyala()" style="padding:10px 15px;font-weight:bold;">📄 KODU
+                    KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank"
+                    style="display:flex;align-items:center;justify-content:center;background:#ff9f43;color:#10142b;border-radius:6px;text-decoration:none;font-size:0.85rem;padding:10px 15px;font-weight:bold;">💻
+                    EDİTÖRDE DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        window.onclick = (e) => { if (e.target.classList.contains('modal-overlay') && e.target.id !== 'startModal') closeModal(e.target.id); };
+        function menuyeDon() { if (window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*'); else window.location.href = 'index.html'; }
+        function gorevTamamla() { if (window.parent !== window) window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 6, harf: 'E' }, '*'); else window.location.href = 'index.html'; }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); else document.exitFullscreen(); }
+        document.addEventListener('fullscreenchange', () => { document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶'; });
+        function kopyala() { fetch('ogrenci_kodu6.txt').then(r => r.text()).then(t => { navigator.clipboard.writeText(t).then(() => alert('✅ Kopyalandı!')).catch(() => alert('Hata!')); }).catch(() => alert('Bulunamadı!')); }
+
+        const missions = [
+            {
+                type: "story_to_math",
+                story: "Uzay istasyonunda 5 hangar var. Her hangarda 3 roket bulunuyor. Ayrıca dışarıda bekleyen 2 roket daha var. Toplam roket sayısı kaçtır?",
+                opts: [
+                    { txt: "(5 x 3) + 2", sub: "Önce hangardakiler, sonra dışarıdakiler.", correct: true },
+                    { txt: "5 x (3 + 2)", sub: "3 ile 2 toplanıp, 5 ile çarpılır.", correct: false }
+                ]
+            },
+            {
+                type: "math_to_story",
+                story: "İşlem: (20 - 4) / 2",
+                opts: [
+                    { txt: "20 elmadan 4 tanesi çürüdü. Kalanlar 2 kişiye paylaştırıldı.", sub: "Önce çıkarma, sonra bölme.", correct: true },
+                    { txt: "20 elmam vardı. 4 tanesini arkadaşıma verdim, o da yarısını yedi.", sub: "Anlam belirsizliği.", correct: false }
+                ]
+            },
+            {
+                type: "story_to_math",
+                story: "3 katlı bir bina var. Her katta 4 pencere var. Bu binalardan 2 tane inşa ettik.",
+                opts: [
+                    { txt: "(3 x 4) x 2", sub: "Önce bir bina, sonra 2 ile çarpım.", correct: true },
+                    { txt: "3 + (4 x 2)", sub: "Pencere sayısı hatalı.", correct: false }
+                ]
+            },
+            {
+                type: "math_to_story",
+                story: "İşlem: 30 + 5 x 2",
+                opts: [
+                    { txt: "30 liram vardı. Tanesi 5 lira olan kalemlerden 2 tane aldım.", sub: "Yanlış! Para harcanır (-), toplanmaz (+).", correct: false },
+                    { txt: "Kumbaramda 30 lira var. Babam her hafta 5 lira veriyor. 2 hafta sonra ne kadar olur?", sub: "Önce haftalık birikim (5x2), sonra mevcut paraya ekleme.", correct: true }
+                ]
+            },
+            {
+                type: "story_to_math",
+                story: "Bir sınıfta 12 sıra var. Her sırada 2 öğrenci oturuyor. 3 öğrenci bugün gelmedi.",
+                opts: [
+                    { txt: "12 x 2 - 3", sub: "Toplam kapasiteden gelmeyenleri çıkar.", correct: true },
+                    { txt: "12 x (2 - 3)", sub: "İmkansız işlem (Negatif öğrenci?).", correct: false }
+                ]
+            }
+        ];
+
+        let currentIdx = 0;
+
+        function startGame() {
+            document.getElementById('startModal').style.display = 'none';
+            loadMission();
+        }
+
+        function loadMission() {
+            if (currentIdx >= missions.length) {
+                gorevTamamla();
+                return;
+            }
+
+            const data = missions[currentIdx];
+            document.getElementById('level-idx').innerText = (currentIdx + 1) + "/" + missions.length;
+            document.getElementById('story-txt').innerText = data.story;
+
+            const container = document.getElementById('opts-container');
+            container.innerHTML = "";
+
+            const shuffled = [...data.opts].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(opt => {
+                const card = document.createElement('div');
+                card.className = "option-card";
+                card.innerHTML = `<div class="option-text">${opt.txt}</div><div class="option-sub">${opt.sub}</div>`;
+                card.onclick = () => checkAnswer(opt.correct, card);
+                container.appendChild(card);
+            });
+        }
+
+        function checkAnswer(isCorrect, card) {
+            if (isCorrect) {
+                card.style.background = "rgba(0, 255, 0, 0.2)";
+                card.style.borderColor = "#0f0";
+                setTimeout(() => {
+                    currentIdx++;
+                    loadMission();
+                }, 1000);
+            } else {
+                card.style.background = "rgba(255, 0, 0, 0.2)";
+                card.style.borderColor = "#f00";
+                alert("Hatalı eşleşme! Senaryoyu tekrar analiz et.");
+            }
+        }
+    </script>
+</body>
+
+</html>
